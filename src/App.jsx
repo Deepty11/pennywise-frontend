@@ -1,6 +1,5 @@
 // src/App.jsx
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import './App.css';
 import { AuthProvider } from './context/auth_provider.jsx';
 import ProtectedRoute from './components/protected_route.jsx';
 import LoginPage from './pages/login_page.jsx';

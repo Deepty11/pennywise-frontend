@@ -1,151 +1,166 @@
 // src/components/AppLayout.jsx
-import { useState } from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { ContentType, ContentTypeIcons } from '../utility/content_type';
-import { LogoutOutlined, MenuOutlined } from '@mui/icons-material';
-import CloseOutlined from '@mui/icons-material/CloseOutlined'
-import { useAuth } from '../context/auth_context.js';
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { ContentType, ContentTypeIcons } from "../utility/content_type";
+import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
+import MenuOutlined from "@mui/icons-material/MenuOutlined";
+import CloseOutlined from "@mui/icons-material/CloseOutlined";
+import { useAuth } from "../context/auth_context.js";
+import BrandMark from "./ui/brand_mark.jsx";
 
 export default function AppLayout() {
     const navigate = useNavigate();
-    const location = useLocation();
-    const { logout } = useAuth();
+    const { logout, role } = useAuth();
     const [isMobileOpen, setIsMobileOpen] = useState(false);
 
     const tabRoutes = {
-        [ContentType.DASHBOARD]: '/dashboard',
-        [ContentType.ANALYTICS]: '/analytics',
-        [ContentType.TRANSACTIONS]: '/transactions',
-        [ContentType.PROFILE]: '/profile',
+        [ContentType.DASHBOARD]: "/dashboard",
+        [ContentType.ANALYTICS]: "/analytics",
+        [ContentType.TRANSACTIONS]: "/transactions",
+        [ContentType.PROFILE]: "/profile",
     };
 
-    const handleNavClick = (route) => {
-        navigate(route);
-        setIsMobileOpen(false); // Closes sidebar on mobile upon navigation
+    const handleLogout = () => {
+        setIsMobileOpen(false);
+        logout();
+        navigate("/sign-in", { replace: true });
     };
 
     return (
-        <div className="h-screen w-full flex flex-col md:flex-row bg-[#faf7f2] font-sans text-[#4e3a24] overflow-hidden">
+        <div className="flex h-screen w-full flex-col overflow-hidden bg-canvas font-sans text-ink md:flex-row">
+            {/* Top Navbar (Mobile & Tablet) */}
+            <header className="z-30 flex shrink-0 items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
+                <BrandMark size="sm" />
 
-            {/* ─── 1. TOP NAVBAR (Compact screens only: < 768px) ─── */}
-            <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[#fef9f1] border-b border-[#f1eae0] shrink-0 z-30">
-                <div className="flex items-center space-x-2.5">
-                    <div className="relative w-7 h-9 border-2 border-[#825c34] rounded-xl bg-white flex flex-col justify-end p-0.5 overflow-hidden shadow-xs">
-                        <img
-                            src="/coin_jar.jpeg"
-                            alt="Coin Jar"
-                            className="w-full h-full object-contain"
-                        />
-                    </div>
-                    <span className="text-lg font-bold tracking-tight text-[#8a2512] font-serif">
-            Pennywise
-          </span>
-                </div>
-
-                {/* Hamburger Toggle Button */}
                 <button
                     type="button"
                     onClick={() => setIsMobileOpen((prev) => !prev)}
-                    className="p-2 rounded-xl text-gray-600 hover:bg-[#ffe8ce] hover:text-[#8a2512] transition-colors cursor-pointer"
+                    className="rounded-lg p-2 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink cursor-pointer"
                     aria-label="Toggle navigation"
                 >
-                    {isMobileOpen ? <CloseOutlined fontSize="small" /> : <MenuOutlined fontSize="small" />}
+                    {isMobileOpen ? (
+                        <CloseOutlined fontSize="small" />
+                    ) : (
+                        <MenuOutlined fontSize="small" />
+                    )}
                 </button>
             </header>
 
-            {/* ─── 2. BACKDROP OVERLAY (Compact screens only) ─── */}
+            {/* Mobile Drawer Backdrop */}
             {isMobileOpen && (
                 <div
                     onClick={() => setIsMobileOpen(false)}
-                    className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden transition-opacity"
+                    className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-xs md:hidden"
+                    aria-hidden="true"
                 />
             )}
 
-            {/* ─── 3. SIDEBAR (Collapsible Drawer on mobile, Static on desktop) ─── */}
+            {/* Sidebar */}
             <aside
-                className={`
-          fixed md:static inset-y-0 left-0 z-50
-          w-64 bg-[#fef9f1] border-r border-[#f1eae0]
-          flex flex-col justify-between p-6 shrink-0
-          transition-transform duration-300 ease-in-out
-          ${isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'}
-        `}
+                className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col justify-between border-r border-line bg-surface px-4 py-6 transition-transform duration-200 ease-out md:static md:translate-x-0 ${
+                    isMobileOpen
+                        ? "translate-x-0 shadow-[var(--shadow-modal)]"
+                        : "-translate-x-full"
+                }`}
             >
-                <div>
-                    {/* Brand header inside sidebar */}
-                    <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center space-x-3">
-                            <div className="relative w-8 h-10 border-2 border-[#825c34] rounded-xl bg-white flex flex-col justify-end p-0.5 overflow-hidden shadow-sm">
-                                <img
-                                    src="/coin_jar.jpeg"
-                                    alt="Coin Jar"
-                                    className="w-full h-full object-contain"
-                                />
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-bold tracking-tight text-[#8a2512] font-serif">Pennywise</h1>
-                                <p className="text-[10px] text-gray-400 font-medium tracking-wide">YOUR BUDGET COMPANION</p>
-                            </div>
-                        </div>
+                <div className="space-y-8">
+                    {/* Brand Header */}
+                    <div className="flex items-center justify-between px-2">
+                        <BrandMark subtitle="Budget Companion" />
 
-                        {/* Mobile-only Close (X) button inside the open drawer */}
                         <button
                             type="button"
                             onClick={() => setIsMobileOpen(false)}
-                            className="md:hidden p-1.5 text-gray-400 hover:text-[#8a2512] rounded-lg transition cursor-pointer"
+                            aria-label="Close navigation"
+                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink md:hidden cursor-pointer"
                         >
                             <CloseOutlined fontSize="small" />
                         </button>
                     </div>
 
-                    {/* Navigation Links */}
-                    <nav className="space-y-1.5">
-                        {Object.values(ContentType).map((tabName) => {
-                            const targetRoute = tabRoutes[tabName] || '/dashboard';
-                            const isActive = location.pathname === targetRoute;
-                            const IconComponent = ContentTypeIcons[tabName];
+                    {/* Primary Navigation */}
+                    <div className="space-y-1">
+                        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+                            Workspace
+                        </p>
+                        <nav className="space-y-1">
+                            {Object.values(ContentType).map((tabName) => {
+                                const targetRoute =
+                                    tabRoutes[tabName] || "/dashboard";
+                                const IconComponent = ContentTypeIcons[tabName];
 
-                            return (
-                                <button
-                                    key={tabName}
-                                    type="button"
-                                    onClick={() => handleNavClick(targetRoute)}
-                                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold transition-all duration-150 cursor-pointer ${
-                                        isActive
-                                            ? 'bg-[#ffe8ce] text-[#8a2512] shadow-sm'
-                                            : 'text-gray-500 hover:bg-[#fff3e4] hover:text-[#8a2512]'
-                                    }`}
-                                >
-                  <span className={`flex items-center ${isActive ? 'text-[#ff8c00]' : 'text-gray-400'}`}>
-                    {IconComponent && <IconComponent fontSize="small" />}
-                  </span>
-                                    <span className="text-sm">{tabName}</span>
-                                </button>
-                            );
-                        })}
-                    </nav>
+                                return (
+                                    <NavLink
+                                        key={tabName}
+                                        to={targetRoute}
+                                        onClick={() => setIsMobileOpen(false)}
+                                        className={({ isActive }) =>
+                                            `group relative flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+                                                isActive
+                                                    ? "bg-copper-soft text-copper font-semibold"
+                                                    : "text-ink-secondary hover:bg-surface-muted hover:text-ink"
+                                            }`
+                                        }
+                                    >
+                                        {({ isActive }) => (
+                                            <>
+                                                {isActive && (
+                                                    <span
+                                                        className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-copper"
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                <span
+                                                    className={`flex items-center transition-colors ${
+                                                        isActive
+                                                            ? "text-copper"
+                                                            : "text-ink-muted group-hover:text-ink-secondary"
+                                                    }`}
+                                                >
+                                                    {IconComponent && (
+                                                        <IconComponent fontSize="small" />
+                                                    )}
+                                                </span>
+                                                <span>{tabName}</span>
+                                            </>
+                                        )}
+                                    </NavLink>
+                                );
+                            })}
+                        </nav>
+                    </div>
                 </div>
 
-                {/* Log Out */}
-                <button
-                    type="button"
-                    onClick={() => {
-                        setIsMobileOpen(false);
-                        logout();
-                        navigate('/sign-in', { replace: true });
-                    }}
-                    className="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-700 font-semibold transition duration-150 cursor-pointer"
-                >
-                    <LogoutOutlined />
-                    <span className="text-sm">Log Out</span>
-                </button>
+                {/* Footer: Account & Logout */}
+                <div className="space-y-2 border-t border-line pt-4">
+                    {role && (
+                        <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-surface-muted px-3 py-2">
+                            <span className="text-[11px] font-medium text-ink-muted">
+                                Signed in
+                            </span>
+                            <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-secondary border border-line">
+                                {role}
+                            </span>
+                        </div>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-terracotta-soft hover:text-terracotta cursor-pointer"
+                    >
+                        <LogoutOutlined fontSize="small" />
+                        <span>Log Out</span>
+                    </button>
+                </div>
             </aside>
 
-            {/* ─── 4. MAIN SCROLLABLE CONTENT ─── */}
-            <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto max-w-6xl mx-auto w-full">
-                <Outlet />
+            {/* Main Scrollable Viewport */}
+            <main className="flex-1 overflow-y-auto">
+                <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-8">
+                    <Outlet />
+                </div>
             </main>
-
         </div>
     );
 }

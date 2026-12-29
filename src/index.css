@@ -1,9 +1,107 @@
 @import "tailwindcss";
 
-html {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+@theme {
+  /* Typography */
+  --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Neutrals — Warm Linen & Espresso */
+  --color-canvas: #F8F6F2;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F2EFE9;
+  --color-surface-hover: #ECE7DE;
+
+  --color-line: #E6E0D6;
+  --color-line-strong: #D4CCC0;
+
+  --color-ink: #1E1915;
+  --color-ink-secondary: #6B6056;
+  --color-ink-muted: #8C8074;
+
+  /* Brand — Burnished Copper */
+  --color-copper: #9A5026;
+  --color-copper-hover: #7D3F1C;
+  --color-copper-soft: #FBF1EA;
+  --color-copper-border: #E8C9B5;
+
+  /* Semantic — Sage, Terracotta & Amber */
+  --color-sage: #2F5D46;
+  --color-sage-soft: #ECF4EF;
+  --color-sage-border: #C5DEC9;
+
+  --color-terracotta: #B43E2B;
+  --color-terracotta-soft: #FDF0EE;
+  --color-terracotta-border: #EFC6BF;
+
+  --color-amber: #B87D28;
+  --color-amber-soft: #FCF5E8;
+  --color-amber-border: #EBD5AE;
+
+  /* Radii */
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(30, 25, 21, 0.04), 0 1px 3px rgba(30, 25, 21, 0.03);
+  --shadow-elevated: 0 8px 24px -4px rgba(30, 25, 21, 0.08), 0 2px 6px -1px rgba(30, 25, 21, 0.04);
+  --shadow-modal: 0 20px 50px -12px rgba(30, 25, 21, 0.22);
 }
 
-body {
-  margin: 0;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* Refined scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-strong);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-ink-muted);
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modal-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
