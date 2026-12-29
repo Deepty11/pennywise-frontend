@@ -4,10 +4,12 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { ContentType, ContentTypeIcons } from '../utility/content_type';
 import { LogoutOutlined, MenuOutlined } from '@mui/icons-material';
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
+import { useAuth } from '../context/auth_context.js';
 
 export default function AppLayout() {
     const navigate = useNavigate();
     const location = useLocation();
+    const { logout } = useAuth();
     const [isMobileOpen, setIsMobileOpen] = useState(false);
 
     const tabRoutes = {
@@ -129,7 +131,8 @@ export default function AppLayout() {
                     type="button"
                     onClick={() => {
                         setIsMobileOpen(false);
-                        navigate('/login');
+                        logout();
+                        navigate('/sign-in', { replace: true });
                     }}
                     className="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-700 font-semibold transition duration-150 cursor-pointer"
                 >
