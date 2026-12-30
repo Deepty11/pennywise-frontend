@@ -1,3 +1,4 @@
+
 const VARIANT_CLASSES = {
     income: "bg-sage-soft text-sage border-sage-border",
     expense: "bg-terracotta-soft text-terracotta border-terracotta-border",

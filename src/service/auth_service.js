@@ -1,4 +1,5 @@
 import axios from "axios";
+import apiClient from "./api_client.js";
 
 const API_URL = import.meta.env.VITE_AUTH_API_URL || "http://localhost:8080/api/auth";
 
@@ -28,3 +29,15 @@ export const login = async (data) => {
         throw new Error(message, {cause: error});
     }
 }
+
+export const loggedInUser = async () => {
+    try {
+        const res = await apiClient.get(`${API_URL}/logged-in-user`);
+        return res.data;
+    } catch (error) {
+        const message = error.response?.data?.message || error.message || "User not found";
+        throw new Error(message, {cause: error});
+    }
+}
+
+
